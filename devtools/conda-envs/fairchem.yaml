@@ -18,7 +18,7 @@ dependencies:
     - packaging
 
     # weights are gated: accept the license at https://huggingface.co/facebook/UMA, then `hf auth login`
-    - fairchem-core>=2
+    - fairchem-core>=2.26
 
     # Testing
     - pytest

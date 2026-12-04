@@ -170,7 +170,7 @@ jobs:
           # HF_TOKEN secret is set, otherwise the fairchem tests skip (see qcengine/testing.py)
           - conda-env: fairchem
             python-version: "3.12"
-            label: FairChem
+            label: FAIRChem
             runs-on: ubuntu-latest
             pytest: ""
 
@@ -216,11 +216,12 @@ jobs:
       run: |
         qcore --accept-license
 
-    - name: Special Config - FairChem weights
-      if: matrix.cfg.label == 'FairChem' && env.HF_TOKEN != ''
+    - name: Special Config - FAIRChem weights
+      if: matrix.cfg.label == 'FAIRChem'
       env:
         HF_TOKEN: ${{ secrets.HF_TOKEN }}
       run: |
+        if [ -z "$HF_TOKEN" ]; then echo "no HF_TOKEN secret; fairchem tests will skip"; exit 0; fi
         python -c "from fairchem.core import pretrained_mlip; pretrained_mlip.get_predict_unit('uma-s-1p2p1', device='cpu')"
 
 

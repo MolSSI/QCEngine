@@ -861,15 +861,7 @@ def test_orb_gradient(schema_versions, request):
 
 
 @uusing("fairchem")
-@pytest.mark.parametrize(
-    "model, expected_energy",
-    [
-        pytest.param("uma-s-1p2p1", -76.43107042164793, id="uma-s-1p2p1"),
-        # bare prefix resolves to the newest small checkpoint, so same model and same energy
-        pytest.param("uma", -76.43107042164793, id="uma"),
-    ],
-)
-def test_fairchem_energy(model, expected_energy, schema_versions, request):
+def test_fairchem_energy(schema_versions, request):
     """Test computing the energy of water with the UMA omol head.
 
     The expected values are in hartree, so they also pin the eV -> hartree conversion.
@@ -882,11 +874,11 @@ def test_fairchem_energy(model, expected_energy, schema_versions, request):
     if from_v2(request.node.name):
         atomic_input = models.AtomicInput(
             molecule=water,
-            specification={"driver": "energy", "model": {"method": model, "basis": None}, "keywords": keywords},
+            specification={"driver": "energy", "model": {"method": "uma-s-1p2p1", "basis": None}, "keywords": keywords},
         )
     else:
         atomic_input = models.AtomicInput(
-            molecule=water, model={"method": model, "basis": None}, driver="energy", keywords=keywords
+            molecule=water, model={"method": "uma-s-1p2p1", "basis": None}, driver="energy", keywords=keywords
         )
 
     atomic_input = checkver_and_convert(atomic_input, request.node.name, "pre")
@@ -894,7 +886,7 @@ def test_fairchem_energy(model, expected_energy, schema_versions, request):
     result = checkver_and_convert(result, request.node.name, "post")
 
     assert result.success, result.error.error_message
-    assert pytest.approx(result.return_result) == expected_energy
+    assert pytest.approx(result.return_result) == -76.43107042164793
     assert result.extras["fairchem"]["model"] == "uma-s-1p2p1"
     assert result.extras["fairchem"]["task_name"] == "omol"
     assert result.extras["fairchem"]["device"] == "cpu"
@@ -948,31 +940,30 @@ def test_fairchem_gradient(schema_versions, request):
 
 
 @uusing("fairchem")
-def test_fairchem_task_name_required(schema_versions, request):
-    """UMA has several heads, so the task must be chosen explicitly and must be one fairchem knows."""
+def test_fairchem_input_errors(schema_versions, request):
+    """Unknown models and heads are rejected, as are the periodic heads, which need a cell QCSchema lacks."""
     models, retver, _ = schema_versions
 
     water = models.Molecule(**qcng.get_molecule("water", return_dict=True))
 
-    def _input(keywords):
+    def _input(method, keywords):
         if from_v2(request.node.name):
             return models.AtomicInput(
                 molecule=water,
-                specification={"driver": "energy", "model": {"method": "uma", "basis": None}, "keywords": keywords},
+                specification={"driver": "energy", "model": {"method": method, "basis": None}, "keywords": keywords},
             )
         return models.AtomicInput(
-            molecule=water, model={"method": "uma", "basis": None}, driver="energy", keywords=keywords
+            molecule=water, model={"method": method, "basis": None}, driver="energy", keywords=keywords
         )
 
-    # missing task_name is rejected before any model is loaded
-    atomic_input = checkver_and_convert(_input({"device": "cpu"}), request.node.name, "pre")
-    with pytest.raises(qcng.exceptions.InputError, match="task_name"):
-        qcng.compute(atomic_input, "fairchem", raise_error=True, return_version=retver)
-
-    # an unknown task_name is rejected with fairchem's list of valid ones
-    atomic_input = checkver_and_convert(_input({"task_name": "bad", "device": "cpu"}), request.node.name, "pre")
-    with pytest.raises(qcng.exceptions.InputError, match="omol"):
-        qcng.compute(atomic_input, "fairchem", raise_error=True, return_version=retver)
+    for method, keywords, match in [
+        ("uma", {"device": "cpu"}, "not recognized"),
+        ("uma-s-1p2p1", {"task_name": "bad", "device": "cpu"}, "omol"),
+        ("uma-s-1p2p1", {"task_name": "omat", "device": "cpu"}, "unit cell"),
+    ]:
+        atomic_input = checkver_and_convert(_input(method, keywords), request.node.name, "pre")
+        with pytest.raises(qcng.exceptions.InputError, match=match):
+            qcng.compute(atomic_input, "fairchem", raise_error=True, return_version=retver)
 
 
 @uusing("psi4")
