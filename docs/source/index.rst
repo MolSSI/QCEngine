@@ -91,7 +91,7 @@ In addition, several procedures are available:
 Configuration Determination
 ---------------------------
 
-In addition, QCEngine can automatically determine the following quantites:
+In addition, QCEngine can automatically determine the following quantities:
 
 - The number of physical cores on the system and to use.
 - The amount of physical memory on the system and the amount to use.
