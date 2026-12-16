@@ -107,7 +107,7 @@ jobs:
           - conda-env: nwchem-cf
             python-version: "3.14"
             label: NWChem
-            runs-on: ubuntu-latest
+            runs-on: ubuntu-24.04
             pytest: ""
 
           - conda-env: mrchem
