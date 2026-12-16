@@ -107,7 +107,7 @@ jobs:
           - conda-env: nwchem-cf
             python-version: "3.14"
             label: NWChem
-            runs-on: ubuntu-latest
+            runs-on: ubuntu-24.04
             pytest: ""
 
           - conda-env: mrchem
@@ -167,6 +167,14 @@ jobs:
             runs-on: ubuntu-latest
             pytest: ""
 
+          # UMA weights are gated on Hugging Face: they are pre-downloaded below when the
+          # HF_TOKEN secret is set, otherwise the fairchem tests skip (see qcengine/testing.py)
+          - conda-env: fairchem
+            python-version: "3.12"
+            label: FAIRChem
+            runs-on: ubuntu-latest
+            pytest: ""
+
           #- conda-env: opt-disp-cf
           #  python-version: 3.12
           #  label: QCSk-next
@@ -209,6 +217,15 @@ jobs:
       run: |
         qcore --accept-license
 
+    # job-level token so the FAIRChem weights step can test it in its `if:`; empty on fork PRs
+    - name: Special Config - FAIRChem weights
+      if: matrix.cfg.label == 'FAIRChem'
+      env:
+        HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      run: |
+        if [[ -n "${HF_TOKEN}" ]]; then
+          python -c "from fairchem.core import pretrained_mlip; pretrained_mlip.get_predict_unit('uma-s-1p2p1', device='cpu')"
+        fi
 
 #docker.io/mtzgroup/terachem:latest
 #Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
