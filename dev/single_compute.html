@@ -6,16 +6,17 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Single Compute &mdash; QCEngine 0.1.dev1+g6d0bfd03f documentation</title>
+  <title>Single Compute &mdash; QCEngine 0.1.dev1+gdae68b158 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
       <link rel="stylesheet" type="text/css" href="_static/autodoc_pydantic.css" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ef041249"></script>
+      <script src="_static/documentation_options.js?v=3361fdc1"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/version-switcher.js?v=313414bb"></script>
@@ -1241,12 +1242,12 @@ longstanding v1 model.</p>
 </details></p><dl class="field-list simple">
 <dt class="field-odd">Fields<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecule</span> <span class="pre">(qcelemental.models.v2.molecule.Molecule)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span> <span class="pre">(qcelemental.models.v2.common_models.Provenance)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span> <span class="pre">(Optional[str])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecule</span> <span class="pre">(Molecule)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span> <span class="pre">(Provenance)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_name</span> <span class="pre">(Literal['qcschema_atomic_input'])</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_version</span> <span class="pre">(Literal[2])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">specification</span> <span class="pre">(qcelemental.models.v2.atomic.AtomicSpecification)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">specification</span> <span class="pre">(AtomicSpecification)</span></code></p></li>
 </ul>
 </dd>
 </dl>
@@ -3775,20 +3776,20 @@ longstanding v1 model.</p>
 </details></p><dl class="field-list simple">
 <dt class="field-odd">Fields<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extras</span> <span class="pre">(Dict[str,</span> <span class="pre">Any]</span> <span class="pre">|</span> <span class="pre">Any)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">input_data</span> <span class="pre">(qcelemental.models.v2.atomic.AtomicInput)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecule</span> <span class="pre">(qcelemental.models.v2.molecule.Molecule)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extras</span> <span class="pre">(GenericData)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">id</span> <span class="pre">(Optional[str])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">input_data</span> <span class="pre">(AtomicInput)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">molecule</span> <span class="pre">(Molecule)</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">native_files</span> <span class="pre">(Dict[str,</span> <span class="pre">Any])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">properties</span> <span class="pre">(qcelemental.models.v2.atomic.AtomicProperties)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span> <span class="pre">(qcelemental.models.v2.common_models.Provenance)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">return_result</span> <span class="pre">(float</span> <span class="pre">|</span> <span class="pre">numpy._typing._array_like.NDArray[float]</span> <span class="pre">|</span> <span class="pre">Any)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">properties</span> <span class="pre">(AtomicProperties)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">provenance</span> <span class="pre">(Provenance)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">return_result</span> <span class="pre">(Union[float,</span> <span class="pre">Array[float],</span> <span class="pre">ReturnResultData])</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_name</span> <span class="pre">(Literal['qcschema_atomic_result'])</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_version</span> <span class="pre">(Literal[2])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stderr</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">(str</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stderr</span> <span class="pre">(Optional[str])</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">stdout</span> <span class="pre">(Optional[str])</span></code></p></li>
 <li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">success</span> <span class="pre">(Literal[True])</span></code></p></li>
-<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wavefunction</span> <span class="pre">(qcelemental.models.v2.atomic.WavefunctionProperties</span> <span class="pre">|</span> <span class="pre">None)</span></code></p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wavefunction</span> <span class="pre">(Optional[WavefunctionProperties])</span></code></p></li>
 </ul>
 </dd>
 <dt class="field-even">Validators<span class="colon">:</span></dt>
@@ -3812,7 +3813,7 @@ longstanding v1 model.</p>
 <li><p><strong>__get_pydantic_core_schema__</strong> = &lt;bound method GenericDataAnnotation.__get_pydantic_core_schema__ of &lt;class ‘qcelemental.models.v2.types.GenericDataAnnotation’&gt;&gt;</p></li>
 <li><p><strong>__get_pydantic_json_schema__</strong> = &lt;bound method GenericDataAnnotation.__get_pydantic_json_schema__ of &lt;class ‘qcelemental.models.v2.types.GenericDataAnnotation’&gt;&gt;</p></li>
 <li><p><strong>__static_attributes__</strong> = ()</p></li>
-<li><p><strong>__dict__</strong> = {‘__module__’: ‘qcelemental.models.v2.types’, ‘__firstlineno__’: 134, ‘__get_pydantic_core_schema__’: &lt;classmethod(&lt;function GenericDataAnnotation.__get_pydantic_core_schema__ at 0x7f9aecac3ce0&gt;)&gt;, ‘__get_pydantic_json_schema__’: &lt;classmethod(&lt;function GenericDataAnnotation.__get_pydantic_json_schema__ at 0x7f9aecac3d80&gt;)&gt;, ‘__static_attributes__’: (), ‘__dict__’: &lt;attribute ‘__dict__’ of ‘GenericDataAnnotation’ objects&gt;, ‘__weakref__’: &lt;attribute ‘__weakref__’ of ‘GenericDataAnnotation’ objects&gt;, ‘__doc__’: None}</p></li>
+<li><p><strong>__dict__</strong> = {‘__module__’: ‘qcelemental.models.v2.types’, ‘__firstlineno__’: 134, ‘__get_pydantic_core_schema__’: &lt;classmethod(&lt;function GenericDataAnnotation.__get_pydantic_core_schema__ at 0x7b0514dcf7e0&gt;)&gt;, ‘__get_pydantic_json_schema__’: &lt;classmethod(&lt;function GenericDataAnnotation.__get_pydantic_json_schema__ at 0x7b0514dcf880&gt;)&gt;, ‘__static_attributes__’: (), ‘__dict__’: &lt;attribute ‘__dict__’ of ‘GenericDataAnnotation’ objects&gt;, ‘__weakref__’: &lt;attribute ‘__weakref__’ of ‘GenericDataAnnotation’ objects&gt;, ‘__doc__’: None}</p></li>
 <li><p><strong>__weakref__</strong> = &lt;attribute ‘__weakref__’ of ‘GenericDataAnnotation’ objects&gt;</p></li>
 </ul>
 </dd>
