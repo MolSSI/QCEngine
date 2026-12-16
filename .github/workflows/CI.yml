@@ -22,9 +22,6 @@ jobs:
     defaults:
       run:
         shell: bash -l {0}
-    env:
-      # job-level so the FAIRChem weights step can test it in its `if:`; empty on fork PRs
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -220,11 +217,15 @@ jobs:
       run: |
         qcore --accept-license
 
+    # job-level token so the FAIRChem weights step can test it in its `if:`; empty on fork PRs
     - name: Special Config - FAIRChem weights
-      if: matrix.cfg.label == 'FAIRChem' && env.HF_TOKEN != ''
+      if: matrix.cfg.label == 'FAIRChem'
+      env:
+        HF_TOKEN: ${{ secrets.HF_TOKEN }}
       run: |
-        python -c "from fairchem.core import pretrained_mlip; pretrained_mlip.get_predict_unit('uma-s-1p2p1', device='cpu')"
-
+        if [[ -n "${HF_TOKEN}" ]]; then
+          python -c "from fairchem.core import pretrained_mlip; pretrained_mlip.get_predict_unit('uma-s-1p2p1', device='cpu')"
+        fi
 
 #docker.io/mtzgroup/terachem:latest
 #Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
