@@ -90,3 +90,98 @@ def test_popen_tee_output(capsys):
     assert proc["stdout"] == "hello\n"
     captured = capsys.readouterr()
     assert captured.out == "hello\n"
+
+
+@pytest.mark.parametrize("convert_version", [-1, 1, 2])
+@pytest.mark.parametrize("return_dict", [False, True])
+def test_handle_output_metadata_preserves_failed_operation_extras(schema_versions2, convert_version, return_dict):
+    models, _, _ = schema_versions2
+    extras = {"qcvars": {"energy": -1.0}, "note": "kept"}
+    failed = models.FailedOperation(
+        id="fail-123",
+        input_data={"molecule": {"symbols": ["H", "H"], "geometry": [0, 0, 0, 0, 0, 2]}},
+        error={"error_type": "unknown_error", "error_message": "calculation failed"},
+        extras=extras,
+    )
+    metadata = {"stdout": "out", "stderr": "err", "success": True, "wall_time": 0.1, "retries": 0}
+
+    result = util.handle_output_metadata(
+        failed, metadata, raise_error=False, return_dict=return_dict, convert_version=convert_version
+    )
+
+    if return_dict:
+        assert result["success"] is False
+        assert result["extras"] == extras
+        assert result["id"] == "fail-123"
+    else:
+        assert result.success is False
+        assert result.extras == extras
+        assert result.id == "fail-123"
+
+
+@pytest.mark.parametrize("convert_version", [-1, 1, 2])
+@pytest.mark.parametrize("return_dict", [False, True])
+def test_handle_output_metadata_preserves_failed_operation_dict_extras(convert_version, return_dict):
+    extras = {"tag": "from-dict", "attempt": 2}
+    failed_dict = {
+        "id": "dict-fail-42",
+        "input_data": {"a": 1},
+        "success": False,
+        "error": {"error_type": "unknown_error", "error_message": "boom"},
+        "extras": extras,
+    }
+    metadata = {"stdout": None, "stderr": None, "success": True, "wall_time": 0.1, "retries": 0}
+
+    result = util.handle_output_metadata(
+        failed_dict, metadata, raise_error=False, return_dict=return_dict, convert_version=convert_version
+    )
+
+    if return_dict:
+        assert result["success"] is False
+        assert result["extras"] == extras
+        assert result["id"] == "dict-fail-42"
+        if convert_version >= 2:
+            assert result["input_data"] == {"a": 1}
+    else:
+        assert result.success is False
+        assert result.extras == extras
+        assert result.id == "dict-fail-42"
+        if convert_version >= 2:
+            assert result.input_data == {"a": 1}
+
+
+@pytest.mark.parametrize("convert_version", [-1, 1, 2])
+def test_handle_output_metadata_atomic_input_failure_keeps_input_extras(schema_versions2, convert_version):
+    models, _, _ = schema_versions2
+    if models.__name__.endswith("v1"):
+        inp = models.AtomicInput(
+            molecule={"symbols": ["H", "H"], "geometry": [0, 0, 0, 0, 0, 2]},
+            driver="energy",
+            model={"method": "hf", "basis": "sto-3g"},
+            extras={"input_only": True},
+        )
+    else:
+        inp = models.AtomicInput(
+            molecule={"symbols": ["H", "H"], "geometry": [0, 0, 0, 0, 0, 2]},
+            specification={
+                "driver": "energy",
+                "model": {"method": "hf", "basis": "sto-3g"},
+                "extras": {"input_only": True},
+            },
+        )
+    metadata = {
+        "stdout": None,
+        "stderr": None,
+        "success": False,
+        "error_type": "input_error",
+        "error_message": "bad input",
+        "wall_time": 0.1,
+        "retries": 0,
+    }
+
+    result = util.handle_output_metadata(
+        inp, metadata, raise_error=False, return_dict=False, convert_version=convert_version
+    )
+
+    assert result.success is False
+    assert result.extras == {}
