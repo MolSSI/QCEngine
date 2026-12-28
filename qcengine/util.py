@@ -250,15 +250,31 @@ def handle_output_metadata(
         # for input_data, use object (not dict) if possible for >=v2
         success_ret = output_fusion.pop("success", False)
         error_ret = output_fusion.pop("error")
+        is_failed_op = isinstance(output_data, (FOp_v1, FOp_v2, FOp__v1v2)) or (
+            isinstance(output_data, dict) and "input_data" in output_data
+        )
+        extras_ret = output_fusion.pop("extras", None) if is_failed_op else None
+        id_ret = output_fusion.pop("id", None) if is_failed_op else None
         if convert_version >= 2:
-            if isinstance(output_data, (FOp_v1, FOp_v2)):
+            if isinstance(output_data, (FOp_v1, FOp_v2, FOp__v1v2)):
                 # when harnesses return FailedOp object rather than raising error
                 inp_ret = output_data.input_data
+            elif is_failed_op:
+                inp_ret = output_fusion.get("input_data")
             else:
                 inp_ret = output_data.__class__(**output_fusion)
         else:
             inp_ret = output_fusion
-        ret = model(success=success_ret, error=error_ret, input_data=inp_ret)
+        failed_op_kwargs: Dict[str, Any] = {
+            "success": success_ret,
+            "error": error_ret,
+            "input_data": inp_ret,
+        }
+        if extras_ret is not None:
+            failed_op_kwargs["extras"] = extras_ret
+        if id_ret is not None:
+            failed_op_kwargs["id"] = id_ret
+        ret = model(**failed_op_kwargs)
 
     # temp while ManyBody has no v2. empty string for FailedOp
     if getattr(ret, "schema_name", "") == "qcschema_manybodyresult":
