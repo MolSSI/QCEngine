@@ -2,7 +2,7 @@
 Tests the MDI interface
 """
 
-
+import pytest
 import qcelemental as qcel
 from qcelemental.testing import compare_values
 
@@ -109,3 +109,30 @@ def test_mdi_water():
 
     # Test the EXIT command
     engine.stop()
+
+
+def test_mdi_local_options_deprecation(monkeypatch):
+    from types import SimpleNamespace
+
+    from qcengine import mdi_server
+
+    monkeypatch.setattr(mdi_server, "use_mdi", True)
+    monkeypatch.setattr(mdi_server, "MDI_MAJOR_VERSION", 1, raising=False)
+    monkeypatch.setattr(mdi_server, "MDI_Init", lambda options: None, raising=False)
+    monkeypatch.setattr(mdi_server, "which_import", lambda *args, **kwargs: None)
+    for name in ("MDI_Register_Node", "MDI_Register_Command", "MDI_Accept_Communicator"):
+        monkeypatch.setattr(mdi_server, name, lambda *args: None, raising=False)
+    molecule = SimpleNamespace(fragments=[None], molecular_charge=0.0, molecular_multiplicity=1)
+
+    with pytest.warns(FutureWarning, match="local_options"):
+        engine = mdi_server.MDIServer(
+            "-role ENGINE",
+            "psi4",
+            molecule,
+            {"method": "SCF", "basis": "sto-3g"},
+            {},
+            local_options={"ncores": 2, "memory": 1},
+            task_config={"memory": 2},
+        )
+
+    assert engine.local_options == {"ncores": 2, "memory": 2}
